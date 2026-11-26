@@ -1,4 +1,6 @@
 venv/
+.venv/
+.gradio/
 __pycache__/
 *.pyc
 outputs/
@@ -6,3 +8,7 @@ uploads/
 models/
 .env
 .ipynb_checkpoints/
+
+# Local-only files
+desktop.ini
+requirements-local.txt

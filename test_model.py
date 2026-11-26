@@ -1,18 +1,29 @@
 
+"""Run a standalone inference check with a fixed local sketch and settings.
+
+This script exercises the same edge-preprocessing and model-loading modules
+used by the web application. It reads ``uploads/car_sketch.png``, generates a
+single render with its script-level prompt and settings, and writes
+``outputs/first_render.png``. The input image and local model directories must
+be prepared before running the script.
+"""
+
+# Runtime and project imports
 import torch
 from PIL import Image
 from src.renderer import load_pipeline
 from src.image_processing import detect_edges
 
+# Model pipeline initialization
 print("Loading AutoRender AI...")
 
 pipe = load_pipeline()
 
-# Load the vehicle sketch
+# Sample input preparation
 sketch = Image.open("uploads/car_sketch.png").convert("RGB")
 sketch = sketch.resize((512, 512))
 
-# Extract Canny edges
+# Edge conditioning and generation settings
 edge_image = detect_edges(sketch)
 
 # Generate photorealistic vehicle
@@ -28,6 +39,7 @@ negative_prompt = (
     "deformed car, blurry, low quality, unrealistic proportions"
 )
 
+# Inference and output save
 print("Generating vehicle render...")
 
 with torch.inference_mode():

@@ -1,18 +1,25 @@
-"""
-AutoRender AI — Editorial Soft-Minimalist Design System & UI Assets.
+"""Define a duplicate copy of the AutoRender AI theme and front-end assets.
 
-Provides the custom Gradio theme, Google Fonts head tags, CSS design tokens,
-HTML landing/navigation/loader sections, and interactive JS behaviors while
-preserving 100% of the existing Python/Gradio inference backend.
+The module supplies the Gradio ``Soft`` theme builder plus the HTML, CSS, and
+JavaScript strings used by the page design. The active ``app.py`` currently
+imports these assets from the root-level ``design`` module instead. This copy
+is retained to document the existing project layout and is not imported by the
+application.
 """
 
+# Theme construction dependencies
 import gradio as gr
 from gradio.themes import Soft
 from gradio.themes.utils import fonts
 
 
 def build_autorender_theme() -> Soft:
-    """Create a Gradio Soft theme aligned to the AutoRender AI palette."""
+    """Build the Gradio theme used by the AutoRender AI interface.
+
+    Returns:
+        A Gradio ``Soft`` theme configured with the existing AutoRender AI
+        fonts, colors, component radii, and shadows.
+    """
     theme = Soft(
         font=(
             fonts.GoogleFont("Outfit", weights=(300, 400, 500, 600, 700)),
@@ -77,6 +84,7 @@ def build_autorender_theme() -> Soft:
     return theme
 
 
+# Document head metadata and font loading
 HEAD_HTML = """
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,6 +93,7 @@ HEAD_HTML = """
 """
 
 
+# Ambient background and navigation markup
 AMBIENT_HTML = """
 <div class="ar-ambient-layer" aria-hidden="true">
   <div class="ar-blob ar-blob-coral"></div>
@@ -140,6 +149,7 @@ NAVBAR_HTML = """
 """
 
 
+# Hero and studio header markup
 HERO_HTML = """
 <section id="ar-hero" class="ar-hero">
   <div class="ar-hero-inner">
@@ -304,6 +314,7 @@ RIGHT_PANEL_INSPECT_HEADER_HTML = """
 """
 
 
+# Generation loader and informational page sections
 LOADER_OVERLAY_HTML = """
 <div id="ar-loader-overlay" class="ar-loader-overlay" role="status" aria-live="polite" aria-hidden="true">
   <div class="ar-loader-card">
@@ -571,6 +582,7 @@ FAQ_HTML = """
 """
 
 
+# Footer markup
 FOOTER_HTML = """
 <footer class="ar-footer">
   <div class="ar-footer-inner">
@@ -597,6 +609,7 @@ FOOTER_HTML = """
 """
 
 
+# Application stylesheet
 APP_CSS = """
 :root,
 .dark,
@@ -1917,6 +1930,7 @@ footer.svelte-1rjryqp,
 """
 
 
+# Client-side navigation, animation, and loader behavior
 APP_JS = """
 function initAutoRenderUI() {
   if (window.__arInitialized) return;

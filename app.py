@@ -1,4 +1,16 @@
 
+"""Run the AutoRender AI Gradio application.
+
+This module builds the web interface, manages the lazily loaded image-generation
+pipeline, and connects sketch uploads to preprocessing and rendering. It uses
+``src.image_processing`` for Canny edge extraction, ``src.renderer`` for the
+ControlNet and Stable Diffusion pipeline, and ``design`` for the UI theme and
+front-end assets. Uploaded PIL images and generation controls are processed
+into a sketch preview, an edge-map preview, a generated image, a status message,
+and a downloadable output path.
+"""
+
+# Module imports
 import gradio as gr
 import os
 import torch
@@ -26,14 +38,27 @@ from design import (
     build_autorender_theme,
 )
 
+# Application directory setup
 os.makedirs("uploads", exist_ok=True)
 os.makedirs("outputs", exist_ok=True)
 
-# Load the AI pipeline only once
+# AI pipeline initialization and cache
 pipe = None
 
 
 def get_pipeline():
+    """Return the shared inference pipeline, loading it on first use.
+
+    The module-level pipeline is initialized once and reused for later
+    generation requests.
+
+    Returns:
+        The configured Stable Diffusion ControlNet pipeline.
+
+    Raises:
+        RuntimeError: If CUDA or local model loading is unavailable.
+        Exception: Any error raised while loading the configured pipeline.
+    """
     global pipe
 
     if pipe is None:
@@ -43,7 +68,34 @@ def get_pipeline():
     return pipe
 
 
+# Sketch processing and image generation
 def process_sketch(image, prompt, steps, guidance, control_strength, seed):
+    """Generate a vehicle render from an uploaded sketch and user settings.
+
+    The callback rejects a missing sketch and substitutes the built-in default
+    prompt when the prompt field is empty. It converts the sketch to RGB,
+    resizes it to 512 × 512, extracts its Canny edge map, obtains the cached
+    inference pipeline, and defines the fixed negative prompt. It then creates
+    a CPU random generator from ``seed`` and runs Stable Diffusion with
+    ControlNet using the selected steps, guidance, and conditioning strength.
+    The generated image is saved to ``outputs/latest_render.png``.
+
+    Args:
+        image: Uploaded PIL sketch image, or ``None`` when no image was provided.
+        prompt: Text prompt describing the requested vehicle appearance.
+        steps: Number of Stable Diffusion inference steps.
+        guidance: Guidance scale passed to the generation pipeline.
+        control_strength: ControlNet conditioning strength.
+        seed: Integer seed used to initialize the CPU random generator.
+
+    Returns:
+        A tuple containing the resized RGB sketch, Canny edge image, generated
+        image, success status text, and saved image path, in Gradio output order.
+
+    Raises:
+        gr.Error: If the sketch is missing or preprocessing, pipeline loading,
+            or image generation fails.
+    """
 
     if image is None:
         raise gr.Error("Please upload a vehicle sketch!")
@@ -106,8 +158,10 @@ def process_sketch(image, prompt, steps, guidance, control_strength, seed):
         raise gr.Error(f"Generation failed: {str(e)}")
 
 
+# Gradio theme configuration
 autorender_theme = build_autorender_theme()
 
+# User interface construction
 with gr.Blocks(title="AutoRender AI") as demo:
 
     gr.HTML(AMBIENT_HTML, elem_id="ar-ambient-host", apply_default_css=False)
@@ -246,6 +300,7 @@ with gr.Blocks(title="AutoRender AI") as demo:
     gr.HTML(FAQ_HTML, elem_id="ar-faq-host", apply_default_css=False)
     gr.HTML(FOOTER_HTML, elem_id="ar-footer-host", apply_default_css=False)
 
+    # Event binding and callback configuration
     gen_event = generate.click(
         fn=process_sketch,
         inputs=[sketch, prompt, steps, guidance, control_strength, seed],
@@ -265,6 +320,7 @@ with gr.Blocks(title="AutoRender AI") as demo:
         js="() => { if (window.arHideLoader) window.arHideLoader(); }",
     )
 
+# Application launch
 demo.launch(
     server_name="0.0.0.0",
     server_port=7860,
